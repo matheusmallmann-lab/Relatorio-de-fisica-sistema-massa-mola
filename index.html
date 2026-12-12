@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema Massa-Mola | MHS</title>
+<style>
+  :root{
+    /* MUDE AS CORES DO SITE AQUI */
+    --verde-escuro:#063a10;
+    --verde:#0b5a1a;
+    --verde-medio:#1e7a30;
+    --verde-claro:#e8f3ea;
+    --texto:#1d2b20;
+    --borda:#c9d8cc;
+    --sombra:0 4px 18px rgba(6,58,16,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#f2f6f2;line-height:1.75}
+
+  /* ---------- MENU ---------- */
+  nav{position:sticky;top:0;z-index:100;background:var(--verde-escuro);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  nav ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:16px 120px}
+  nav ul a{position:relative;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:1rem;transition:.2s}
+  nav ul a::after{content:"";position:absolute;left:16px;right:16px;bottom:3px;height:2px;background:#9fe0ab;transform:scaleX(0);transition:.25s}
+  nav ul a:hover{background:rgba(255,255,255,.08)}
+  nav ul a:hover::after{transform:scaleX(1)}
+  .logo-nav{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:#fff;border-radius:8px;padding:3px 6px;display:flex;opacity:.92;transition:.2s}
+  .logo-nav:hover{opacity:1}
+  .logo-nav img{height:42px;width:auto;display:block}
+  @media(max-width:900px){
+    nav ul{padding:12px 10px}
+    .logo-nav{position:static;transform:none;margin:10px auto 0;width:max-content}
+  }
+
+  /* ---------- CABEÇALHO ---------- */
+  header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--verde-escuro),var(--verde) 60%,var(--verde-medio));color:#fff;text-align:center;padding:80px 20px 90px}
+  header::before,header::after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.08)}
+  header::before{width:420px;height:420px;left:-120px;top:-180px}
+  header::after{width:320px;height:320px;right:-80px;bottom:-170px}
+  header h1{position:relative;font-size:2.4rem;margin-bottom:10px;letter-spacing:.3px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+  header p{position:relative;opacity:.92;font-size:1.15rem;font-style:italic}
+
+  /* ---------- SEÇÕES ---------- */
+  main{max-width:1200px;margin:-40px auto 0;padding:0 20px 20px;position:relative}
+  section{background:#fff;border:1px solid var(--borda);border-top:5px solid var(--verde);border-radius:14px;padding:40px;margin:32px 0;box-shadow:var(--sombra)}
+  section h2{color:var(--verde-escuro);font-size:1.7rem;padding-bottom:10px;margin-bottom:22px;border-bottom:2px solid var(--verde-claro);position:relative}
+  section h2::after{content:"";position:absolute;left:0;bottom:-2px;width:80px;height:2px;background:var(--verde)}
+  section h3{color:var(--verde);margin:28px 0 10px;font-size:1.2rem}
+  section p,section li{margin-bottom:10px}
+  section ul,section ol{padding-left:24px}
+  section li::marker{color:var(--verde)}
+
+  .formula{background:linear-gradient(90deg,var(--verde-claro),#fff);border-left:5px solid var(--verde);padding:22px;text-align:center;font-size:1.7rem;font-family:"Times New Roman",serif;margin:20px 0;border-radius:8px}
+  .aviso{background:#fff8e1;border-left:5px solid #f0a500;padding:16px 20px;border-radius:8px;margin:14px 0}
+  .aviso ul{margin:0}
+
+  /* ---------- HIPÓTESES (cartões) ---------- */
+  .hipoteses{list-style:none;padding:0!important;display:grid;gap:14px}
+  .hipoteses li{background:var(--verde-claro);border-left:5px solid var(--verde);border-radius:8px;padding:16px 20px;margin:0}
+  .hipoteses li strong{display:block;color:var(--verde-escuro);margin-bottom:4px}
+
+  /* ---------- EQUIPE ---------- */
+  .info-escola{background:var(--verde-claro);border-radius:10px;padding:14px 20px;margin-bottom:6px}
+  .equipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,320px));justify-content:center;gap:22px;margin-top:24px}
+  .membro{background:linear-gradient(180deg,var(--verde-claro),#fff);border:1px solid var(--borda);border-radius:14px;padding:28px 20px;text-align:center;box-shadow:var(--sombra);transition:.25s}
+  .membro:hover{transform:translateY(-4px)}
+  .membro .foto{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--verde),var(--verde-medio));margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .membro strong{display:block;color:var(--verde-escuro);margin-bottom:4px}
+
+  /* ---------- TABELAS ---------- */
+  .tabela-wrap{overflow-x:auto;margin:16px 0 30px;border-radius:12px;border:1px solid var(--borda);box-shadow:var(--sombra)}
+  table{border-collapse:collapse;width:100%;min-width:960px;font-size:.92rem}
+  th,td{border:1px solid var(--borda);padding:10px 6px;text-align:center}
+  th{background:var(--verde-escuro);color:#fff;font-weight:600;font-size:.85rem;line-height:1.35}
+  tbody tr:nth-child(even){background:#f7fbf7}
+  tbody tr:hover{background:var(--verde-claro)}
+  td{height:44px}
+  td:first-child{font-weight:700;color:var(--verde-escuro);background:var(--verde-claro);width:60px}
+  tbody td:nth-child(n+8){background-color:rgba(11,90,26,.05)}
+  td[contenteditable]{cursor:text}
+  td[contenteditable]:focus{outline:2px solid var(--verde);outline-offset:-2px;background:#f3fff4}
+  .param{background:var(--verde-claro);border-radius:8px;padding:10px 16px;margin:8px 0;display:inline-block}
+
+  /* ---------- GRÁFICOS ---------- */
+  .grafico{border:2px dashed var(--verde);border-radius:12px;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6b806e;background:repeating-linear-gradient(45deg,var(--verde-claro),var(--verde-claro) 14px,#f1f8f2 14px,#f1f8f2 28px);margin:12px 0 28px;text-align:center;padding:20px}
+  .grafico img{max-width:100%;height:auto;border-radius:8px}
+  .grafico.plot{border:1px solid var(--borda);background:#fff;min-height:0;padding:10px;margin-bottom:8px;display:block}
+  .grafico.plot svg{width:100%;height:auto;display:block}
+  .grafico.plot circle{transition:r .15s}.grafico.plot circle:hover{r:8}
+  .legenda-graf{font-size:.92rem;color:#3b4a3f;margin:0 0 28px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:22px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+  footer{background:var(--verde-escuro);color:#fff;text-align:center;padding:28px;margin-top:40px}
+
+  @media print{nav{display:none}section{box-shadow:none;break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<!-- ===================== MENU ===================== -->
+<nav>
+  <a class="logo-nav" href="#" title="IFMS - Campus Três Lagoas"><img src="logo-ifms.png" alt="IFMS Campus Três Lagoas" onerror="this.parentNode.style.display='none'"></a>
+  <ul>
+    <li><a href="#equipe">Equipe</a></li>
+    <li><a href="#introducao">Introdução</a></li>
+    <li><a href="#teoria">Teoria</a></li>
+    <li><a href="#experimento">Experimento</a></li>
+    <li><a href="#dados">Dados</a></li>
+    <li><a href="#graficos">Gráficos</a></li>
+    <li><a href="#discussao">Discussão</a></li>
+    <li><a href="#conclusao">Conclusão</a></li>
+  </ul>
+</nav>
+
+<header>
+  <h1>O Período de Oscilação de um Sistema Massa-Mola</h1>
+  <p>Movimento Harmônico Simples (MHS)</p>
+</header>
+
+<main>
+
+<!-- ===================== EQUIPE ===================== -->
+<section id="equipe">
+  <h2>Equipe</h2>
+  <p class="info-escola"><strong>Escola:</strong> IFMS Campus Três Lagoas &nbsp;|&nbsp; <strong>Turma:</strong> Info 2°A &nbsp;|&nbsp; <strong>Professor(a):</strong> DR.Ronivan Sousa da Silva Suttini</p>
+  <div class="equipe">
+    <div class="membro"><div class="foto">👤</div><strong>Matheus Palhares Coutinho Mallmann</strong>Função / Todas</div>
+  </div>
+</section>
+
+<!-- ===================== INTRODUÇÃO ===================== -->
+<section id="introducao">
+  <h2>Introdução</h2>
+  <h3>Pergunta de pesquisa</h3>
+  <p>Quais fatores influenciam o tempo que um sistema massa-mola leva para realizar uma oscilação completa (o período <em>T</em>)? Como a massa <em>m</em>, a constante elástica <em>k</em> e a amplitude inicial <em>A₀</em> afetam o movimento?</p>
+
+  <h3>Hipóteses</h3>
+  <ul class="hipoteses">
+    <li><strong>Massa (m):</strong> A força elasticsa é determinada por K a rigidez do material e por X deformação então se uma massa maior deforma mais temos teoricamente temos uma força elastica maior .</li>
+    <li><strong>Constante elástica (k):</strong> se a constamte elastica é maior é necesario mais força para apresentar deformação fazendo a força elastica voltar mais repido e criar um efito rebote maior fazendo ocilar mais rapido .</li>
+    <li><strong>Amplitude (A₀):</strong> não foi detectado mudançanças significativas nos resultados.</li>
+  </ul>
+
+  <h3>Importância do tema</h3>
+  <p>O experimento nos ajuda a comprender as leis da fisica na pratica e que esses numeros não foram tirados do nada alem de nos dar experiençia com esses tipos de praticas muito frequente em faculdades.</p>
+</section>
+
+<!-- ===================== TEORIA ===================== -->
+<section id="teoria">
+  <h2>Teoria – Modelo Físico-Teórico</h2>
+  <p>O sistema é composto por um corpo de massa <em>m</em> suspenso por uma mola helicoidal de constante elástica <em>k</em> e massa desprezível. Segundo o modelo do MHS, o período é dado por:</p>
+
+  <div class="formula">T = 2π √( m / k )</div>
+
+  <p>Ou seja, o período depende apenas da massa suspensa e da constante elástica da mola, sendo <strong>independente da amplitude inicial A₀</strong> (propriedade de <em>isocronismo</em>).</p>
+
+  <h3>Tópicos articulados</h3>
+  <ul>
+    <li><strong>Cinemática:</strong> posição, velocidade, aceleração no MHS e período T.</li>
+    <li><strong>Dinâmica e Leis de Newton:</strong> força peso, força elástica restauradora (Lei de Hooke: F = −kx), equilíbrio estático vs. dinâmico.</li>
+    <li><strong>Conservação de energia mecânica:</strong> energia potencial elástica (Uₑ = ½kx²), gravitacional e cinética (K = ½mv²).</li>
+    <li><strong>Movimento oscilatório:</strong> a = −ω²x, ω = √(k/m) e isocronismo.</li>
+    <li><strong>Metodologia científica:</strong> isolamento de variáveis, medição agrupada (10T), repetibilidade, linearização gráfica e análise de erros.</li>
+  </ul>
+
+  <h3>Linearizações utilizadas</h3>
+  <div class="formula">T² = (4π²/k) · m</div>
+  <p>Gráfico T² × m: inclinação = 4π²/k, logo <strong>k = 4π² / gradiente</strong>.</p>
+  <div class="formula">T² = (4π² m) · (1/k)</div>
+  <p>Gráfico T² × 1/k: inclinação = 4π²m, logo <strong>m = gradiente / 4π²</strong>.</p>
+</section>
+
+<!-- ===================== EXPERIMENTO ===================== -->
+<section id="experimento">
+  <h2>Experimento – Procedimento Experimental</h2>
+
+  <h3>Equipamento</h3>
+  <ul>
+    <li>Suporte rígido com haste vertical e pelo menos 5 molas helicoidais com <em>k</em> distintos;</li>
+    <li>Conjunto de massas aferidas (13,2 g a 98,3 g) com gancho;</li>
+    <li>Marcador fiducial (alfinete com Blu-Tack ou fita adesiva);</li>
+    <li>Cronômetro digital e régua milimetrada vertical (±1 mm);</li>
+  </ul>
+
+  <h3>Segurança e cuidados</h3>
+  <div class="aviso">
+    <ul>
+      <li>Puxe a mola apenas alguns centímetros e não exceda o limite elástico.</li>
+      <li><strong>Nunca posicione os pés abaixo das massas.</strong></li>
+      <li>Fixe o suporte com G-clamp, contrapeso ou ventosa bem fixa.</li>
+      <li>Se a mola oscilar lateralmente, interrompa e reinicie o ensaio.</li>
+    </ul>
+  </div>
+
+  <h3>Estratégias para reduzir erros</h3>
+  <ul>
+    <li>Marcador fiducial na posição de equilíbrio (onde a velocidade é máxima);</li>
+    <li>Cronometragem agrupada de 10 oscilações (10T), T = t/10;</li>
+    <li>5 repetições por ponto; descartar ensaios com diferença acima de 10% da média.</li>
+  </ul>
+
+  <h3>Etapas</h3>
+  <ol>
+    <li><strong>Etapa 1 – Dependência com a massa (m):</strong> mola e A₀ fixos (ex.: A₀ = 3,0 cm); pelo menos 5 massas.</li>
+    <li><strong>Etapa 2 – Dependência com a constante elástica (k):</strong> massa fixa (ex.: 50 g) e A₀ = 3 cm; de 3 a 5 molas.</li>
+    <li><strong>Etapa 3 – Dependência com a amplitude (A₀):</strong> m e k fixos; A₀ = 2, 4, 6, 8, 10 e 12 cm.</li>
+  </ol>
+
+  <h3>Foto / esquema da montagem</h3>
+  <div class="grafico" style="min-height:300px">
+    📷 Espaço para a foto ou esquema da montagem experimental<br>
+    <small>Substitua este bloco por: &lt;img src="foto-montagem.jpg" alt="Montagem"&gt;</small>
+  </div>
+</section>
+
+<!-- ===================== DADOS ===================== -->
+<section id="dados">
+  <h2>Dados – Tabelas de Dados Brutos e Processados</h2>
+  <p>Clique em qualquer célula vazia para digitar. Para adicionar mais linhas, copie e cole uma linha <code>&lt;tr&gt;</code> no código.</p>
+
+  <!-- ETAPA 1 (10 linhas) -->
+  <h3>Etapa 1 – Mola fixa e A₀ fixo</h3>
+  <p class="param"><strong>Constante elástica k =</strong> 9,81 N/cm &nbsp;&nbsp; <strong>Amplitude A₀ =</strong> 4 cm</p>
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ensaio</th><th>Massa m (kg)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>t₃ (s)</th><th>t₄ (s)</th><th>t₅ (s)</th>
+          <th>Dispersão<br>Tmáx − Tmín</th><th>Tempo médio<br>(10 osc.)</th><th>Período médio<br>T̄ = Tméd/10</th><th>Período quadrático<br>T̄² (s²)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td contenteditable>0,0132</td><td contenteditable>4,09</td><td contenteditable>3,87</td><td contenteditable>4,14</td><td contenteditable>3,62</td><td contenteditable>4,13</td><td contenteditable>0,52</td><td contenteditable>3,97</td><td contenteditable>0,397</td><td contenteditable>0,158</td></tr>
+        <tr><td>2</td><td contenteditable>0,0226</td><td contenteditable>4,78</td><td contenteditable>4,73</td><td contenteditable>4,52</td><td contenteditable>4,40</td><td contenteditable>4,37</td><td contenteditable>0,41</td><td contenteditable>4,56</td><td contenteditable>0,456</td><td contenteditable>0,208</td></tr>
+        <tr><td>3</td><td contenteditable>0,0321</td><td contenteditable>5,28</td><td contenteditable>5,06</td><td contenteditable>5,06</td><td contenteditable>5,32</td><td contenteditable>5,02</td><td contenteditable>0,30</td><td contenteditable>5,17</td><td contenteditable>0,515</td><td contenteditable>0,265</td></tr>
+        <tr><td>4</td><td contenteditable>0,0415</td><td contenteditable>5,59</td><td contenteditable>5,32</td><td contenteditable>5,71</td><td contenteditable>5,63</td><td contenteditable>5,39</td><td contenteditable>0,39</td><td contenteditable>5,53</td><td contenteditable>0,553</td><td contenteditable>0,306</td></tr>
+        <tr><td>5</td><td contenteditable>0,0508</td><td contenteditable>5,97</td><td contenteditable>5,97</td><td contenteditable>5,64</td><td contenteditable>5,72</td><td contenteditable>5,65</td><td contenteditable>0,33</td><td contenteditable>5,79</td><td contenteditable>0,579</td><td contenteditable>0,335</td></tr>
+        <tr><td>6</td><td contenteditable>0,0605</td><td contenteditable>6,24</td><td contenteditable>6,57</td><td contenteditable>6,49</td><td contenteditable>6,50</td><td contenteditable>6,25</td><td contenteditable>0,33</td><td contenteditable>6,41</td><td contenteditable>0,641</td><td contenteditable>0,411</td></tr>
+        <tr><td>7</td><td contenteditable>0,0699</td><td contenteditable>6,81</td><td contenteditable>6,44</td><td contenteditable>7,01</td><td contenteditable>6,96</td><td contenteditable>6,43</td><td contenteditable>0,58</td><td contenteditable>6,73</td><td contenteditable>0,673</td><td contenteditable>0,453</td></tr>
+        <tr><td>8</td><td contenteditable>0,0793</td><td contenteditable>7,36</td><td contenteditable>7,23</td><td contenteditable>7,34</td><td contenteditable>7,29</td><td contenteditable>7,43</td><td contenteditable>0,20</td><td contenteditable>7,33</td><td contenteditable>0,733</td><td contenteditable>0,537</td></tr>
+        <tr><td>9</td><td contenteditable>0,0888</td><td contenteditable>8,07</td><td contenteditable>7,81</td><td contenteditable>8,32</td><td contenteditable>7,87</td><td contenteditable>7,82</td><td contenteditable>0,51</td><td contenteditable>7,98</td><td contenteditable>0,798</td><td contenteditable>0,636</td></tr>
+        <tr><td>10</td><td contenteditable>0,0983</td><td contenteditable>8,52</td><td contenteditable>8,32</td><td contenteditable>8,35</td><td contenteditable>8,26</td><td contenteditable>8,21</td><td contenteditable>0,31</td><td contenteditable>8,33</td><td contenteditable>0,833</td><td contenteditable>0,694</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ETAPA 2 (5 linhas) -->
+  <h3>Etapa 2 – Massa fixa e A₀ fixo</h3>
+  <p class="param"><strong>Massa m =</strong> 0,0415 kg &nbsp;&nbsp; <strong>Amplitude A₀ =</strong> 4 cm</p>
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ensaio</th><th>Mola<br>k (N/m)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>t₃ (s)</th><th>t₄ (s)</th><th>t₅ (s)</th>
+          <th>Dispersão<br>Tmáx − Tmín</th><th>Tempo médio<br>(10 osc.)</th><th>Período médio<br>T̄ = Tméd/10</th><th>Razão inversa<br>1/k (m/N)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td contenteditable>2,25</td><td contenteditable>8,26</td><td contenteditable>8,26</td><td contenteditable>8,34</td><td contenteditable>8,33</td><td contenteditable>8,31</td><td contenteditable>0,08</td><td contenteditable>8,30</td><td contenteditable>0,830</td><td contenteditable>0,444</td></tr>
+        <tr><td>2</td><td contenteditable>9,81</td><td contenteditable>5,59</td><td contenteditable>5,32</td><td contenteditable>5,71</td><td contenteditable>5,63</td><td contenteditable>5,39</td><td contenteditable>0,39</td><td contenteditable>5,53</td><td contenteditable>0,553</td><td contenteditable>0,102</td></tr>
+        <tr><td>3</td><td contenteditable>5,30</td><td contenteditable>4,80</td><td contenteditable>5,28</td><td contenteditable>5,04</td><td contenteditable>5,36</td><td contenteditable>4,85</td><td contenteditable>0,56</td><td contenteditable>5,07</td><td contenteditable>0,507</td><td contenteditable>0,189</td></tr>
+        <tr><td>4</td><td contenteditable>3,00</td><td contenteditable>7,16</td><td contenteditable>7,34</td><td contenteditable>7,03</td><td contenteditable>7,15</td><td contenteditable>6,90</td><td contenteditable>0,44</td><td contenteditable>7,12</td><td contenteditable>0,712</td><td contenteditable>0,333</td></tr>
+        <tr><td>5</td><td contenteditable>15,00</td><td contenteditable>4,20</td><td contenteditable>4,53</td><td contenteditable>4,79</td><td contenteditable>4,60</td><td contenteditable>4,48</td><td contenteditable>0,59</td><td contenteditable>4,52</td><td contenteditable>0,452</td><td contenteditable>0,067</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ETAPA 3 (5 linhas) -->
+  <h3>Etapa 3 – Massa m fixa e mola k fixa</h3>
+  <p class="param"><strong>Massa m =</strong> 0,0415 kg &nbsp;&nbsp; <strong>Constante elástica k =</strong> 9,81 N/m</p>
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ensaio</th><th>Amplitude A₀ (cm)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>t₃ (s)</th><th>t₄ (s)</th><th>t₅ (s)</th>
+          <th>Dispersão<br>Tmáx − Tmín</th><th>Tempo médio<br>(10 osc.)</th><th>Período médio<br>T̄ = Tméd/10</th><th>Razão<br>T̄A₀ / T₀</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td contenteditable>2</td><td contenteditable>5,46</td><td contenteditable>5,64</td><td contenteditable>5,51</td><td contenteditable>5,71</td><td contenteditable>5,32</td><td contenteditable>0,39</td><td contenteditable>5,53</td><td contenteditable>0,553</td><td contenteditable>1,00</td></tr>
+        <tr><td>2</td><td contenteditable>3</td><td contenteditable>5,60</td><td contenteditable>5,39</td><td contenteditable>5,70</td><td contenteditable>5,31</td><td contenteditable>5,64</td><td contenteditable>0,39</td><td contenteditable>5,53</td><td contenteditable>0,553</td><td contenteditable>1,00</td></tr>
+        <tr><td>3</td><td contenteditable>4</td><td contenteditable>5,59</td><td contenteditable>5,32</td><td contenteditable>5,71</td><td contenteditable>5,63</td><td contenteditable>5,39</td><td contenteditable>0,39</td><td contenteditable>5,53</td><td contenteditable>0,553</td><td contenteditable>1,00</td></tr>
+        <tr><td>4</td><td contenteditable>5</td><td contenteditable>5,64</td><td contenteditable>5,51</td><td contenteditable>5,64</td><td contenteditable>5,65</td><td contenteditable>5,58</td><td contenteditable>0,14</td><td contenteditable>5,60</td><td contenteditable>0,560</td><td contenteditable>1,01</td></tr>
+        <tr><td>5</td><td contenteditable>6</td><td contenteditable>5,31</td><td contenteditable>5,59</td><td contenteditable>5,79</td><td contenteditable>5,91</td><td contenteditable>5,64</td><td contenteditable>0,60</td><td contenteditable>5,65</td><td contenteditable>0,565</td><td contenteditable>1,02</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><small>T₀ = período médio obtido para a menor amplitude (A₀ = 2,0 cm).</small></p>
+</section>
+
+<!-- ===================== GRÁFICOS ===================== -->
+<section id="graficos">
+  <h2>Gráficos – Análise Gráfica</h2>
+  <p>Gráficos gerados a partir das tabelas da seção Dados. Passe o mouse sobre cada ponto para ver os valores. As linhas tracejadas são ajustes lineares por mínimos quadrados. <strong>Barras de erro:</strong> ±(Tmáx − Tmín)/2 das 5 cronometragens de cada ponto (propagado para T² e para a razão T/T₀); a incerteza do eixo horizontal (m, k, A₀) não foi considerada. A margem de erro de k e m vem do erro-padrão do gradiente da reta.</p>
+
+  <h3>Etapa 1</h3>
+  <div class="grid2">
+    <div>
+      <strong>Gráfico 1: T̄ × m</strong>
+      <div class="grafico plot"><svg viewBox="0 0 640 430" role="img" aria-label="Período em função da massa" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Roboto,Arial,sans-serif">
+<rect width="640" height="430" fill="#fff"/>
+<line x1="78" x2="616" y1="360.0" y2="360.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="364.0" text-anchor="end" font-size="12" fill="#5d6f61">0,3</text>
+<line x1="78" x2="616" y1="304.7" y2="304.7" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="308.7" text-anchor="end" font-size="12" fill="#5d6f61">0,4</text>
+<line x1="78" x2="616" y1="249.3" y2="249.3" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="253.3" text-anchor="end" font-size="12" fill="#5d6f61">0,5</text>
+<line x1="78" x2="616" y1="194.0" y2="194.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="198.0" text-anchor="end" font-size="12" fill="#5d6f61">0,6</text>
+<line x1="78" x2="616" y1="138.7" y2="138.7" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="142.7" text-anchor="end" font-size="12" fill="#5d6f61">0,7</text>
+<line x1="78" x2="616" y1="83.3" y2="83.3" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="87.3" text-anchor="end" font-size="12" fill="#5d6f61">0,8</text>
+<line x1="78" x2="616" y1="28.0" y2="28.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="32.0" text-anchor="end" font-size="12" fill="#5d6f61">0,9</text>
+<line x1="78.0" x2="78.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="78.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,00</text>
+<line x1="185.6" x2="185.6" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="185.6" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,02</text>
+<line x1="293.2" x2="293.2" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="293.2" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,04</text>
+<line x1="400.8" x2="400.8" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="400.8" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,06</text>
+<line x1="508.4" x2="508.4" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="508.4" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,08</text>
+<line x1="616.0" x2="616.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="616.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,10</text>
+<line x1="78" x2="616" y1="360" y2="360" stroke="#9fb1a4" stroke-width="1.5"/>
+<line x1="78" x2="78" y1="360" y2="28" stroke="#9fb1a4" stroke-width="1.5"/>
+<text x="347.0" y="416" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Massa m (kg)</text>
+<text transform="translate(18 194.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Período T̄ (s)</text>
+<path d="M131.8,337.5 L132.3,337.0 L132.9,336.5 L133.4,336.0 L134.0,335.5 L134.5,335.0 L135.0,334.5 L135.6,334.0 L136.1,333.5 L136.6,333.0 L137.2,332.5 L137.7,332.0 L138.3,331.6 L138.8,331.1 L139.3,330.6 L139.9,330.1 L140.4,329.6 L140.9,329.1 L141.5,328.6 L142.0,328.2 L142.6,327.7 L143.1,327.2 L143.6,326.7 L144.2,326.2 L144.7,325.8 L145.2,325.3 L145.8,324.8 L146.3,324.3 L146.9,323.9 L147.4,323.4 L147.9,322.9 L148.5,322.5 L149.0,322.0 L149.6,321.5 L150.1,321.1 L150.6,320.6 L151.2,320.1 L151.7,319.7 L152.2,319.2 L152.8,318.8 L153.3,318.3 L153.9,317.8 L154.4,317.4 L154.9,316.9 L155.5,316.5 L156.0,316.0 L156.5,315.6 L157.1,315.1 L157.6,314.7 L158.2,314.2 L158.7,313.8 L159.2,313.3 L159.8,312.9 L160.3,312.4 L160.9,312.0 L161.4,311.5 L161.9,311.1 L162.5,310.6 L163.0,310.2 L163.5,309.8 L164.1,309.3 L164.6,308.9 L165.2,308.4 L165.7,308.0 L166.2,307.6 L166.8,307.1 L167.3,306.7 L167.8,306.3 L168.4,305.8 L168.9,305.4 L169.5,305.0 L170.0,304.5 L170.5,304.1 L171.1,303.7 L171.6,303.2 L172.2,302.8 L172.7,302.4 L173.2,302.0 L173.8,301.5 L174.3,301.1 L174.8,300.7 L175.4,300.3 L175.9,299.9 L176.5,299.4 L177.0,299.0 L177.5,298.6 L178.1,298.2 L178.6,297.8 L179.1,297.3 L179.7,296.9 L180.2,296.5 L180.8,296.1 L181.3,295.7 L181.8,295.3 L182.4,294.9 L182.9,294.4 L183.4,294.0 L184.0,293.6 L184.5,293.2 L185.1,292.8 L185.6,292.4 L186.1,292.0 L186.7,291.6 L187.2,291.2 L187.8,290.8 L188.3,290.4 L188.8,290.0 L189.4,289.6 L189.9,289.2 L190.4,288.8 L191.0,288.4 L191.5,288.0 L192.1,287.6 L192.6,287.2 L193.1,286.8 L193.7,286.4 L194.2,286.0 L194.7,285.6 L195.3,285.2 L195.8,284.8 L196.4,284.4 L196.9,284.0 L197.4,283.6 L198.0,283.2 L198.5,282.8 L199.0,282.4 L199.6,282.0 L200.1,281.6 L200.7,281.2 L201.2,280.9 L201.7,280.5 L202.3,280.1 L202.8,279.7 L203.4,279.3 L203.9,278.9 L204.4,278.5 L205.0,278.1 L205.5,277.8 L206.0,277.4 L206.6,277.0 L207.1,276.6 L207.7,276.2 L208.2,275.9 L208.7,275.5 L209.3,275.1 L209.8,274.7 L210.3,274.3 L210.9,274.0 L211.4,273.6 L212.0,273.2 L212.5,272.8 L213.0,272.4 L213.6,272.1 L214.1,271.7 L214.7,271.3 L215.2,271.0 L215.7,270.6 L216.3,270.2 L216.8,269.8 L217.3,269.5 L217.9,269.1 L218.4,268.7 L219.0,268.4 L219.5,268.0 L220.0,267.6 L220.6,267.2 L221.1,266.9 L221.6,266.5 L222.2,266.1 L222.7,265.8 L223.3,265.4 L223.8,265.0 L224.3,264.7 L224.9,264.3 L225.4,264.0 L226.0,263.6 L226.5,263.2 L227.0,262.9 L227.6,262.5 L228.1,262.1 L228.6,261.8 L229.2,261.4 L229.7,261.1 L230.3,260.7 L230.8,260.3 L231.3,260.0 L231.9,259.6 L232.4,259.3 L232.9,258.9 L233.5,258.6 L234.0,258.2 L234.6,257.8 L235.1,257.5 L235.6,257.1 L236.2,256.8 L236.7,256.4 L237.2,256.1 L237.8,255.7 L238.3,255.4 L238.9,255.0 L239.4,254.7 L239.9,254.3 L240.5,254.0 L241.0,253.6 L241.6,253.3 L242.1,252.9 L242.6,252.6 L243.2,252.2 L243.7,251.9 L244.2,251.5 L244.8,251.2 L245.3,250.8 L245.9,250.5 L246.4,250.1 L246.9,249.8 L247.5,249.4 L248.0,249.1 L248.5,248.8 L249.1,248.4 L249.6,248.1 L250.2,247.7 L250.7,247.4 L251.2,247.0 L251.8,246.7 L252.3,246.4 L252.8,246.0 L253.4,245.7 L253.9,245.3 L254.5,245.0 L255.0,244.7 L255.5,244.3 L256.1,244.0 L256.6,243.7 L257.2,243.3 L257.7,243.0 L258.2,242.6 L258.8,242.3 L259.3,242.0 L259.8,241.6 L260.4,241.3 L260.9,241.0 L261.5,240.6 L262.0,240.3 L262.5,240.0 L263.1,239.6 L263.6,239.3 L264.1,239.0 L264.7,238.6 L265.2,238.3 L265.8,238.0 L266.3,237.6 L266.8,237.3 L267.4,237.0 L267.9,236.7 L268.5,236.3 L269.0,236.0 L269.5,235.7 L270.1,235.3 L270.6,235.0 L271.1,234.7 L271.7,234.4 L272.2,234.0 L272.8,233.7 L273.3,233.4 L273.8,233.1 L274.4,232.7 L274.9,232.4 L275.4,232.1 L276.0,231.8 L276.5,231.4 L277.1,231.1 L277.6,230.8 L278.1,230.5 L278.7,230.1 L279.2,229.8 L279.8,229.5 L280.3,229.2 L280.8,228.9 L281.4,228.5 L281.9,228.2 L282.4,227.9 L283.0,227.6 L283.5,227.3 L284.1,226.9 L284.6,226.6 L285.1,226.3 L285.7,226.0 L286.2,225.7 L286.7,225.4 L287.3,225.0 L287.8,224.7 L288.4,224.4 L288.9,224.1 L289.4,223.8 L290.0,223.5 L290.5,223.1 L291.0,222.8 L291.6,222.5 L292.1,222.2 L292.7,221.9 L293.2,221.6 L293.7,221.3 L294.3,221.0 L294.8,220.6 L295.4,220.3 L295.9,220.0 L296.4,219.7 L297.0,219.4 L297.5,219.1 L298.0,218.8 L298.6,218.5 L299.1,218.2 L299.7,217.8 L300.2,217.5 L300.7,217.2 L301.3,216.9 L301.8,216.6 L302.3,216.3 L302.9,216.0 L303.4,215.7 L304.0,215.4 L304.5,215.1 L305.0,214.8 L305.6,214.5 L306.1,214.2 L306.6,213.9 L307.2,213.5 L307.7,213.2 L308.3,212.9 L308.8,212.6 L309.3,212.3 L309.9,212.0 L310.4,211.7 L311.0,211.4 L311.5,211.1 L312.0,210.8 L312.6,210.5 L313.1,210.2 L313.6,209.9 L314.2,209.6 L314.7,209.3 L315.3,209.0 L315.8,208.7 L316.3,208.4 L316.9,208.1 L317.4,207.8 L317.9,207.5 L318.5,207.2 L319.0,206.9 L319.6,206.6 L320.1,206.3 L320.6,206.0 L321.2,205.7 L321.7,205.4 L322.3,205.1 L322.8,204.8 L323.3,204.5 L323.9,204.2 L324.4,203.9 L324.9,203.6 L325.5,203.4 L326.0,203.1 L326.6,202.8 L327.1,202.5 L327.6,202.2 L328.2,201.9 L328.7,201.6 L329.2,201.3 L329.8,201.0 L330.3,200.7 L330.9,200.4 L331.4,200.1 L331.9,199.8 L332.5,199.5 L333.0,199.2 L333.5,199.0 L334.1,198.7 L334.6,198.4 L335.2,198.1 L335.7,197.8 L336.2,197.5 L336.8,197.2 L337.3,196.9 L337.9,196.6 L338.4,196.3 L338.9,196.1 L339.5,195.8 L340.0,195.5 L340.5,195.2 L341.1,194.9 L341.6,194.6 L342.2,194.3 L342.7,194.0 L343.2,193.8 L343.8,193.5 L344.3,193.2 L344.8,192.9 L345.4,192.6 L345.9,192.3 L346.5,192.0 L347.0,191.8 L347.5,191.5 L348.1,191.2 L348.6,190.9 L349.2,190.6 L349.7,190.3 L350.2,190.0 L350.8,189.8 L351.3,189.5 L351.8,189.2 L352.4,188.9 L352.9,188.6 L353.5,188.3 L354.0,188.1 L354.5,187.8 L355.1,187.5 L355.6,187.2 L356.1,186.9 L356.7,186.7 L357.2,186.4 L357.8,186.1 L358.3,185.8 L358.8,185.5 L359.4,185.3 L359.9,185.0 L360.4,184.7 L361.0,184.4 L361.5,184.1 L362.1,183.9 L362.6,183.6 L363.1,183.3 L363.7,183.0 L364.2,182.8 L364.8,182.5 L365.3,182.2 L365.8,181.9 L366.4,181.6 L366.9,181.4 L367.4,181.1 L368.0,180.8 L368.5,180.5 L369.1,180.3 L369.6,180.0 L370.1,179.7 L370.7,179.4 L371.2,179.2 L371.7,178.9 L372.3,178.6 L372.8,178.3 L373.4,178.1 L373.9,177.8 L374.4,177.5 L375.0,177.2 L375.5,177.0 L376.1,176.7 L376.6,176.4 L377.1,176.2 L377.7,175.9 L378.2,175.6 L378.7,175.3 L379.3,175.1 L379.8,174.8 L380.4,174.5 L380.9,174.3 L381.4,174.0 L382.0,173.7 L382.5,173.4 L383.0,173.2 L383.6,172.9 L384.1,172.6 L384.7,172.4 L385.2,172.1 L385.7,171.8 L386.3,171.6 L386.8,171.3 L387.3,171.0 L387.9,170.8 L388.4,170.5 L389.0,170.2 L389.5,169.9 L390.0,169.7 L390.6,169.4 L391.1,169.1 L391.7,168.9 L392.2,168.6 L392.7,168.3 L393.3,168.1 L393.8,167.8 L394.3,167.5 L394.9,167.3 L395.4,167.0 L396.0,166.8 L396.5,166.5 L397.0,166.2 L397.6,166.0 L398.1,165.7 L398.6,165.4 L399.2,165.2 L399.7,164.9 L400.3,164.6 L400.8,164.4 L401.3,164.1 L401.9,163.8 L402.4,163.6 L403.0,163.3 L403.5,163.1 L404.0,162.8 L404.6,162.5 L405.1,162.3 L405.6,162.0 L406.2,161.7 L406.7,161.5 L407.3,161.2 L407.8,161.0 L408.3,160.7 L408.9,160.4 L409.4,160.2 L409.9,159.9 L410.5,159.7 L411.0,159.4 L411.6,159.1 L412.1,158.9 L412.6,158.6 L413.2,158.4 L413.7,158.1 L414.2,157.8 L414.8,157.6 L415.3,157.3 L415.9,157.1 L416.4,156.8 L416.9,156.6 L417.5,156.3 L418.0,156.0 L418.6,155.8 L419.1,155.5 L419.6,155.3 L420.2,155.0 L420.7,154.8 L421.2,154.5 L421.8,154.2 L422.3,154.0 L422.9,153.7 L423.4,153.5 L423.9,153.2 L424.5,153.0 L425.0,152.7 L425.5,152.5 L426.1,152.2 L426.6,151.9 L427.2,151.7 L427.7,151.4 L428.2,151.2 L428.8,150.9 L429.3,150.7 L429.9,150.4 L430.4,150.2 L430.9,149.9 L431.5,149.7 L432.0,149.4 L432.5,149.2 L433.1,148.9 L433.6,148.6 L434.2,148.4 L434.7,148.1 L435.2,147.9 L435.8,147.6 L436.3,147.4 L436.8,147.1 L437.4,146.9 L437.9,146.6 L438.5,146.4 L439.0,146.1 L439.5,145.9 L440.1,145.6 L440.6,145.4 L441.2,145.1 L441.7,144.9 L442.2,144.6 L442.8,144.4 L443.3,144.1 L443.8,143.9 L444.4,143.6 L444.9,143.4 L445.5,143.1 L446.0,142.9 L446.5,142.6 L447.1,142.4 L447.6,142.1 L448.1,141.9 L448.7,141.6 L449.2,141.4 L449.8,141.2 L450.3,140.9 L450.8,140.7 L451.4,140.4 L451.9,140.2 L452.4,139.9 L453.0,139.7 L453.5,139.4 L454.1,139.2 L454.6,138.9 L455.1,138.7 L455.7,138.4 L456.2,138.2 L456.8,137.9 L457.3,137.7 L457.8,137.5 L458.4,137.2 L458.9,137.0 L459.4,136.7 L460.0,136.5 L460.5,136.2 L461.1,136.0 L461.6,135.7 L462.1,135.5 L462.7,135.3 L463.2,135.0 L463.7,134.8 L464.3,134.5 L464.8,134.3 L465.4,134.0 L465.9,133.8 L466.4,133.6 L467.0,133.3 L467.5,133.1 L468.0,132.8 L468.6,132.6 L469.1,132.3 L469.7,132.1 L470.2,131.9 L470.7,131.6 L471.3,131.4 L471.8,131.1 L472.4,130.9 L472.9,130.7 L473.4,130.4 L474.0,130.2 L474.5,129.9 L475.0,129.7 L475.6,129.4 L476.1,129.2 L476.7,129.0 L477.2,128.7 L477.7,128.5 L478.3,128.2 L478.8,128.0 L479.3,127.8 L479.9,127.5 L480.4,127.3 L481.0,127.1 L481.5,126.8 L482.0,126.6 L482.6,126.3 L483.1,126.1 L483.7,125.9 L484.2,125.6 L484.7,125.4 L485.3,125.1 L485.8,124.9 L486.3,124.7 L486.9,124.4 L487.4,124.2 L488.0,124.0 L488.5,123.7 L489.0,123.5 L489.6,123.3 L490.1,123.0 L490.6,122.8 L491.2,122.5 L491.7,122.3 L492.3,122.1 L492.8,121.8 L493.3,121.6 L493.9,121.4 L494.4,121.1 L494.9,120.9 L495.5,120.7 L496.0,120.4 L496.6,120.2 L497.1,120.0 L497.6,119.7 L498.2,119.5 L498.7,119.3 L499.3,119.0 L499.8,118.8 L500.3,118.5 L500.9,118.3 L501.4,118.1 L501.9,117.8 L502.5,117.6 L503.0,117.4 L503.6,117.1 L504.1,116.9 L504.6,116.7 L505.2,116.5 L505.7,116.2 L506.2,116.0 L506.8,115.8 L507.3,115.5 L507.9,115.3 L508.4,115.1 L508.9,114.8 L509.5,114.6 L510.0,114.4 L510.6,114.1 L511.1,113.9 L511.6,113.7 L512.2,113.4 L512.7,113.2 L513.2,113.0 L513.8,112.7 L514.3,112.5 L514.9,112.3 L515.4,112.1 L515.9,111.8 L516.5,111.6 L517.0,111.4 L517.5,111.1 L518.1,110.9 L518.6,110.7 L519.2,110.4 L519.7,110.2 L520.2,110.0 L520.8,109.8 L521.3,109.5 L521.8,109.3 L522.4,109.1 L522.9,108.8 L523.5,108.6 L524.0,108.4 L524.5,108.2 L525.1,107.9 L525.6,107.7 L526.2,107.5 L526.7,107.3 L527.2,107.0 L527.8,106.8 L528.3,106.6 L528.8,106.3 L529.4,106.1 L529.9,105.9 L530.5,105.7 L531.0,105.4 L531.5,105.2 L532.1,105.0 L532.6,104.8 L533.1,104.5 L533.7,104.3 L534.2,104.1 L534.8,103.9 L535.3,103.6 L535.8,103.4 L536.4,103.2 L536.9,103.0 L537.5,102.7 L538.0,102.5 L538.5,102.3 L539.1,102.1 L539.6,101.8 L540.1,101.6 L540.7,101.4 L541.2,101.2 L541.8,100.9 L542.3,100.7 L542.8,100.5 L543.4,100.3 L543.9,100.0 L544.4,99.8 L545.0,99.6 L545.5,99.4 L546.1,99.1 L546.6,98.9 L547.1,98.7 L547.7,98.5 L548.2,98.2 L548.8,98.0 L549.3,97.8 L549.8,97.6 L550.4,97.4 L550.9,97.1 L551.4,96.9 L552.0,96.7 L552.5,96.5 L553.1,96.2 L553.6,96.0 L554.1,95.8 L554.7,95.6 L555.2,95.4 L555.7,95.1 L556.3,94.9 L556.8,94.7 L557.4,94.5 L557.9,94.3 L558.4,94.0 L559.0,93.8 L559.5,93.6 L560.0,93.4 L560.6,93.2 L561.1,92.9 L561.7,92.7 L562.2,92.5 L562.7,92.3 L563.3,92.1 L563.8,91.8 L564.4,91.6 L564.9,91.4 L565.4,91.2 L566.0,91.0 L566.5,90.7 L567.0,90.5 L567.6,90.3 L568.1,90.1 L568.7,89.9 L569.2,89.7 L569.7,89.4 L570.3,89.2 L570.8,89.0 L571.3,88.8 L571.9,88.6 L572.4,88.3 L573.0,88.1 L573.5,87.9 L574.0,87.7 L574.6,87.5 L575.1,87.3 L575.6,87.0 L576.2,86.8 L576.7,86.6 L577.3,86.4 L577.8,86.2 L578.3,86.0 L578.9,85.7 L579.4,85.5 L580.0,85.3 L580.5,85.1 L581.0,84.9 L581.6,84.7 L582.1,84.4 L582.6,84.2 L583.2,84.0 L583.7,83.8 L584.3,83.6 L584.8,83.4 L585.3,83.2 L585.9,82.9 L586.4,82.7 L586.9,82.5 L587.5,82.3 L588.0,82.1 L588.6,81.9 L589.1,81.6 L589.6,81.4 L590.2,81.2 L590.7,81.0 L591.3,80.8 L591.8,80.6 L592.3,80.4 L592.9,80.1 L593.4,79.9 L593.9,79.7 L594.5,79.5 L595.0,79.3 L595.6,79.1 L596.1,78.9 L596.6,78.7 L597.2,78.4 L597.7,78.2 L598.2,78.0 L598.8,77.8 L599.3,77.6 L599.9,77.4 L600.4,77.2 L600.9,77.0 L601.5,76.7 L602.0,76.5 L602.5,76.3 L603.1,76.1 L603.6,75.9 L604.2,75.7 L604.7,75.5 L605.2,75.3 L605.8,75.1 L606.3,74.8 L606.9,74.6 L607.4,74.4 L607.9,74.2 L608.5,74.0 L609.0,73.8 L609.5,73.6 L610.1,73.4 L610.6,73.2 L611.2,72.9 L611.7,72.7 L612.2,72.5 L612.8,72.3 L613.3,72.1 L613.8,71.9 L614.4,71.7 L614.9,71.5 L615.5,71.3 L616.0,71.1" fill="none" stroke="#063a10" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/>
+<path d="M149.0,320.7V291.9M144.0,320.7H154.0M144.0,291.9H154.0" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M199.6,285.0V262.3M194.6,285.0H204.6M194.6,262.3H204.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M250.7,249.3V232.7M245.7,249.3H255.7M245.7,232.7H255.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M301.3,230.8V209.2M296.3,230.8H306.3M296.3,209.2H306.3" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M351.3,214.8V196.5M346.3,214.8H356.3M346.3,196.5H356.3" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M403.5,180.4V162.2M398.5,180.4H408.5M398.5,162.2H408.5" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M454.1,169.7V137.6M449.1,169.7H459.1M449.1,137.6H459.1" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M504.6,125.9V114.9M499.6,125.9H509.6M499.6,114.9H509.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M555.7,98.6V70.3M550.7,98.6H560.7M550.7,70.3H560.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M606.9,73.6V56.5M601.9,73.6H611.9M601.9,56.5H611.9" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<circle cx="149.0" cy="306.3" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 13,2 g · T = 0,397 s (± 0,026)</title></circle>
+<circle cx="199.6" cy="273.7" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 22,6 g · T = 0,456 s (± 0,021)</title></circle>
+<circle cx="250.7" cy="241.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 32,1 g · T = 0,515 s (± 0,015)</title></circle>
+<circle cx="301.3" cy="220.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 41,5 g · T = 0,553 s (± 0,019)</title></circle>
+<circle cx="351.3" cy="205.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 50,8 g · T = 0,579 s (± 0,017)</title></circle>
+<circle cx="403.5" cy="171.3" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 60,5 g · T = 0,641 s (± 0,017)</title></circle>
+<circle cx="454.1" cy="153.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 69,9 g · T = 0,673 s (± 0,029)</title></circle>
+<circle cx="504.6" cy="120.4" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 79,3 g · T = 0,733 s (± 0,010)</title></circle>
+<circle cx="555.7" cy="84.4" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 88,8 g · T = 0,798 s (± 0,026)</title></circle>
+<circle cx="606.9" cy="65.1" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 98,3 g · T = 0,833 s (± 0,015)</title></circle>
+<text x="90" y="48" font-size="12.5" fill="#1d2b20">Curva: T = √(6,22·m + 0,054)</text>
+<text x="90" y="66" font-size="12.5" fill="#1d2b20">R² (do ajuste T² × m) = 0,981</text>
+</svg></div>
+      <p class="legenda-graf">Pontos = dados da Etapa 1. A linha tracejada é a curva correspondente ao ajuste linear de T² × m.</p>
+    </div>
+    <div>
+      <strong>Gráfico 2: T̄² × m (linearização)</strong>
+      <div class="grafico plot"><svg viewBox="0 0 640 430" role="img" aria-label="Período ao quadrado em função da massa" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Roboto,Arial,sans-serif">
+<rect width="640" height="430" fill="#fff"/>
+<line x1="78" x2="616" y1="360.0" y2="360.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="364.0" text-anchor="end" font-size="12" fill="#5d6f61">0,0</text>
+<line x1="78" x2="616" y1="277.0" y2="277.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="281.0" text-anchor="end" font-size="12" fill="#5d6f61">0,2</text>
+<line x1="78" x2="616" y1="194.0" y2="194.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="198.0" text-anchor="end" font-size="12" fill="#5d6f61">0,4</text>
+<line x1="78" x2="616" y1="111.0" y2="111.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="115.0" text-anchor="end" font-size="12" fill="#5d6f61">0,6</text>
+<line x1="78" x2="616" y1="28.0" y2="28.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="32.0" text-anchor="end" font-size="12" fill="#5d6f61">0,8</text>
+<line x1="78.0" x2="78.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="78.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,00</text>
+<line x1="185.6" x2="185.6" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="185.6" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,02</text>
+<line x1="293.2" x2="293.2" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="293.2" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,04</text>
+<line x1="400.8" x2="400.8" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="400.8" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,06</text>
+<line x1="508.4" x2="508.4" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="508.4" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,08</text>
+<line x1="616.0" x2="616.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="616.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,10</text>
+<line x1="78" x2="616" y1="360" y2="360" stroke="#9fb1a4" stroke-width="1.5"/>
+<line x1="78" x2="78" y1="360" y2="28" stroke="#9fb1a4" stroke-width="1.5"/>
+<text x="347.0" y="416" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Massa m (kg)</text>
+<text transform="translate(18 194.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Período quadrático T̄² (s²)</text>
+<line x1="78.0" y1="337.7" x2="616.0" y2="79.5" stroke="#063a10" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/>
+<path d="M149.0,303.2V286.0M144.0,303.2H154.0M144.0,286.0H154.0" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M199.6,281.5V265.9M194.6,281.5H204.6M194.6,265.9H204.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M250.7,256.3V243.5M245.7,256.3H255.7M245.7,243.5H255.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M301.3,242.0V224.1M296.3,242.0H306.3M296.3,224.1H306.3" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M351.3,228.8V212.9M346.3,228.8H356.3M346.3,212.9H356.3" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M403.5,198.3V180.7M398.5,198.3H408.5M398.5,180.7H408.5" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M454.1,188.2V155.8M449.1,188.2H459.1M449.1,155.8H459.1" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M504.6,143.1V130.9M499.6,143.1H509.6M499.6,130.9H509.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M555.7,112.6V78.8M550.7,112.6H560.7M550.7,78.8H560.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M606.9,82.8V61.3M601.9,82.8H611.9M601.9,61.3H611.9" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<circle cx="149.0" cy="294.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 13,2 g · T² = 0,158 s² (± 0,021)</title></circle>
+<circle cx="199.6" cy="273.7" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 22,6 g · T² = 0,208 s² (± 0,019)</title></circle>
+<circle cx="250.7" cy="249.9" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 32,1 g · T² = 0,265 s² (± 0,015)</title></circle>
+<circle cx="301.3" cy="233.1" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 41,5 g · T² = 0,306 s² (± 0,022)</title></circle>
+<circle cx="351.3" cy="220.9" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 50,8 g · T² = 0,335 s² (± 0,019)</title></circle>
+<circle cx="403.5" cy="189.5" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 60,5 g · T² = 0,411 s² (± 0,021)</title></circle>
+<circle cx="454.1" cy="172.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 69,9 g · T² = 0,453 s² (± 0,039)</title></circle>
+<circle cx="504.6" cy="137.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 79,3 g · T² = 0,537 s² (± 0,015)</title></circle>
+<circle cx="555.7" cy="95.7" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 88,8 g · T² = 0,637 s² (± 0,041)</title></circle>
+<circle cx="606.9" cy="72.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>m = 98,3 g · T² = 0,694 s² (± 0,026)</title></circle>
+<text x="90" y="48" font-size="12.5" fill="#1d2b20">T² = 6,222·m + 0,0538</text>
+<text x="90" y="66" font-size="12.5" fill="#1d2b20">R² = 0,981</text>
+</svg></div>
+      <p class="legenda-graf"><strong>Gradiente = 6,22 ± 0,31 s²/kg</strong> → k experimental = 4π²/gradiente = <strong>6,35 ± 0,31 N/m</strong> (referência: 9,81 N/m; diferença de 35%).</p>
+    </div>
+  </div>
+
+  <h3>Etapa 2</h3>
+  <div class="grid2">
+    <div>
+      <strong>Gráfico 3: T̄ × k</strong>
+      <div class="grafico plot"><svg viewBox="0 0 640 430" role="img" aria-label="Período em função da constante elástica" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Roboto,Arial,sans-serif">
+<rect width="640" height="430" fill="#fff"/>
+<line x1="78" x2="616" y1="360.0" y2="360.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="364.0" text-anchor="end" font-size="12" fill="#5d6f61">0,3</text>
+<line x1="78" x2="616" y1="312.6" y2="312.6" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="316.6" text-anchor="end" font-size="12" fill="#5d6f61">0,4</text>
+<line x1="78" x2="616" y1="265.1" y2="265.1" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="269.1" text-anchor="end" font-size="12" fill="#5d6f61">0,5</text>
+<line x1="78" x2="616" y1="217.7" y2="217.7" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="221.7" text-anchor="end" font-size="12" fill="#5d6f61">0,6</text>
+<line x1="78" x2="616" y1="170.3" y2="170.3" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="174.3" text-anchor="end" font-size="12" fill="#5d6f61">0,7</text>
+<line x1="78" x2="616" y1="122.9" y2="122.9" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="126.9" text-anchor="end" font-size="12" fill="#5d6f61">0,8</text>
+<line x1="78" x2="616" y1="75.4" y2="75.4" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="79.4" text-anchor="end" font-size="12" fill="#5d6f61">0,9</text>
+<line x1="78" x2="616" y1="28.0" y2="28.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="32.0" text-anchor="end" font-size="12" fill="#5d6f61">1,0</text>
+<line x1="78.0" x2="78.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="78.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0</text>
+<line x1="212.5" x2="212.5" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="212.5" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">5</text>
+<line x1="347.0" x2="347.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="347.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">10</text>
+<line x1="481.5" x2="481.5" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="481.5" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">15</text>
+<line x1="616.0" x2="616.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="616.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">20</text>
+<line x1="78" x2="616" y1="360" y2="360" stroke="#9fb1a4" stroke-width="1.5"/>
+<line x1="78" x2="78" y1="360" y2="28" stroke="#9fb1a4" stroke-width="1.5"/>
+<text x="347.0" y="416" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Constante elástica k (N/m)</text>
+<text transform="translate(18 194.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Período T̄ (s)</text>
+<path d="M118.3,46.1 L119.7,52.6 L121.0,58.7 L122.4,64.6 L123.7,70.2 L125.1,75.5 L126.4,80.6 L127.8,85.5 L129.1,90.1 L130.5,94.6 L131.8,98.9 L133.1,103.1 L134.5,107.1 L135.8,110.9 L137.2,114.6 L138.5,118.2 L139.9,121.6 L141.2,124.9 L142.6,128.1 L143.9,131.2 L145.2,134.3 L146.6,137.2 L147.9,140.0 L149.3,142.7 L150.6,145.4 L152.0,148.0 L153.3,150.5 L154.7,152.9 L156.0,155.3 L157.4,157.6 L158.7,159.8 L160.0,162.0 L161.4,164.1 L162.7,166.2 L164.1,168.2 L165.4,170.2 L166.8,172.1 L168.1,174.0 L169.5,175.8 L170.8,177.6 L172.1,179.3 L173.5,181.0 L174.8,182.7 L176.2,184.3 L177.5,185.9 L178.9,187.5 L180.2,189.0 L181.6,190.5 L182.9,191.9 L184.3,193.4 L185.6,194.8 L186.9,196.1 L188.3,197.5 L189.6,198.8 L191.0,200.1 L192.3,201.3 L193.7,202.6 L195.0,203.8 L196.4,205.0 L197.7,206.2 L199.1,207.3 L200.4,208.4 L201.7,209.6 L203.1,210.6 L204.4,211.7 L205.8,212.8 L207.1,213.8 L208.5,214.8 L209.8,215.8 L211.2,216.8 L212.5,217.8 L213.8,218.7 L215.2,219.6 L216.5,220.6 L217.9,221.5 L219.2,222.4 L220.6,223.2 L221.9,224.1 L223.3,224.9 L224.6,225.8 L226.0,226.6 L227.3,227.4 L228.6,228.2 L230.0,229.0 L231.3,229.8 L232.7,230.5 L234.0,231.3 L235.4,232.0 L236.7,232.8 L238.1,233.5 L239.4,234.2 L240.7,234.9 L242.1,235.6 L243.4,236.3 L244.8,236.9 L246.1,237.6 L247.5,238.3 L248.8,238.9 L250.2,239.5 L251.5,240.2 L252.8,240.8 L254.2,241.4 L255.5,242.0 L256.9,242.6 L258.2,243.2 L259.6,243.8 L260.9,244.4 L262.3,244.9 L263.6,245.5 L265.0,246.0 L266.3,246.6 L267.6,247.1 L269.0,247.7 L270.3,248.2 L271.7,248.7 L273.0,249.2 L274.4,249.7 L275.7,250.2 L277.1,250.7 L278.4,251.2 L279.8,251.7 L281.1,252.2 L282.4,252.7 L283.8,253.1 L285.1,253.6 L286.5,254.1 L287.8,254.5 L289.2,255.0 L290.5,255.4 L291.9,255.8 L293.2,256.3 L294.5,256.7 L295.9,257.1 L297.2,257.6 L298.6,258.0 L299.9,258.4 L301.3,258.8 L302.6,259.2 L304.0,259.6 L305.3,260.0 L306.6,260.4 L308.0,260.8 L309.3,261.2 L310.7,261.5 L312.0,261.9 L313.4,262.3 L314.7,262.7 L316.1,263.0 L317.4,263.4 L318.8,263.7 L320.1,264.1 L321.4,264.4 L322.8,264.8 L324.1,265.1 L325.5,265.5 L326.8,265.8 L328.2,266.2 L329.5,266.5 L330.9,266.8 L332.2,267.1 L333.5,267.5 L334.9,267.8 L336.2,268.1 L337.6,268.4 L338.9,268.7 L340.3,269.0 L341.6,269.3 L343.0,269.6 L344.3,269.9 L345.7,270.2 L347.0,270.5 L348.3,270.8 L349.7,271.1 L351.0,271.4 L352.4,271.7 L353.7,272.0 L355.1,272.3 L356.4,272.5 L357.8,272.8 L359.1,273.1 L360.4,273.4 L361.8,273.6 L363.1,273.9 L364.5,274.2 L365.8,274.4 L367.2,274.7 L368.5,274.9 L369.9,275.2 L371.2,275.4 L372.6,275.7 L373.9,275.9 L375.2,276.2 L376.6,276.4 L377.9,276.7 L379.3,276.9 L380.6,277.2 L382.0,277.4 L383.3,277.6 L384.7,277.9 L386.0,278.1 L387.3,278.3 L388.7,278.6 L390.0,278.8 L391.4,279.0 L392.7,279.2 L394.1,279.5 L395.4,279.7 L396.8,279.9 L398.1,280.1 L399.5,280.3 L400.8,280.5 L402.1,280.8 L403.5,281.0 L404.8,281.2 L406.2,281.4 L407.5,281.6 L408.9,281.8 L410.2,282.0 L411.6,282.2 L412.9,282.4 L414.2,282.6 L415.6,282.8 L416.9,283.0 L418.3,283.2 L419.6,283.4 L421.0,283.6 L422.3,283.8 L423.7,284.0 L425.0,284.2 L426.4,284.3 L427.7,284.5 L429.0,284.7 L430.4,284.9 L431.7,285.1 L433.1,285.3 L434.4,285.4 L435.8,285.6 L437.1,285.8 L438.5,286.0 L439.8,286.1 L441.2,286.3 L442.5,286.5 L443.8,286.7 L445.2,286.8 L446.5,287.0 L447.9,287.2 L449.2,287.3 L450.6,287.5 L451.9,287.7 L453.3,287.8 L454.6,288.0 L455.9,288.2 L457.3,288.3 L458.6,288.5 L460.0,288.6 L461.3,288.8 L462.7,288.9 L464.0,289.1 L465.4,289.3 L466.7,289.4 L468.1,289.6 L469.4,289.7 L470.7,289.9 L472.1,290.0 L473.4,290.2 L474.8,290.3 L476.1,290.5 L477.5,290.6 L478.8,290.7 L480.2,290.9 L481.5,291.0 L482.8,291.2 L484.2,291.3 L485.5,291.5 L486.9,291.6 L488.2,291.7 L489.6,291.9 L490.9,292.0 L492.3,292.2 L493.6,292.3" fill="none" stroke="#063a10" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/>
+<path d="M138.5,110.5V106.7M133.5,110.5H143.5M133.5,106.7H143.5" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M341.9,249.3V230.8M336.9,249.3H346.9M336.9,230.8H346.9" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M220.6,275.1V248.5M215.6,275.1H225.6M215.6,248.5H225.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M158.7,175.0V154.2M153.7,175.0H163.7M153.7,154.2H163.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M481.5,301.9V273.9M476.5,301.9H486.5M476.5,273.9H486.5" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<circle cx="138.5" cy="108.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 2,25 N/m · T = 0,830 s (± 0,004)</title></circle>
+<circle cx="341.9" cy="240.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 9,81 N/m · T = 0,553 s (± 0,019)</title></circle>
+<circle cx="220.6" cy="261.8" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 5,30 N/m · T = 0,507 s (± 0,028)</title></circle>
+<circle cx="158.7" cy="164.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 3,00 N/m · T = 0,712 s (± 0,022)</title></circle>
+<circle cx="481.5" cy="287.9" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 15,00 N/m · T = 0,452 s (± 0,029)</title></circle>
+<text x="604" y="48" text-anchor="end" font-size="12.5" fill="#1d2b20">Curva: T = √(1,211/k + 0,118)</text>
+<text x="604" y="66" text-anchor="end" font-size="12.5" fill="#1d2b20">R² (do ajuste T² × 1/k) = 0,917</text>
+</svg></div>
+      <p class="legenda-graf">Pontos = dados da Etapa 2. A linha tracejada é a curva correspondente ao ajuste linear de T² × 1/k.</p>
+    </div>
+    <div>
+      <strong>Gráfico 4: T̄² × 1/k (linearização)</strong>
+      <div class="grafico plot"><svg viewBox="0 0 640 430" role="img" aria-label="Período ao quadrado em função de 1/k" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Roboto,Arial,sans-serif">
+<rect width="640" height="430" fill="#fff"/>
+<line x1="78" x2="616" y1="360.0" y2="360.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="364.0" text-anchor="end" font-size="12" fill="#5d6f61">0,0</text>
+<line x1="78" x2="616" y1="277.0" y2="277.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="281.0" text-anchor="end" font-size="12" fill="#5d6f61">0,2</text>
+<line x1="78" x2="616" y1="194.0" y2="194.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="198.0" text-anchor="end" font-size="12" fill="#5d6f61">0,4</text>
+<line x1="78" x2="616" y1="111.0" y2="111.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="115.0" text-anchor="end" font-size="12" fill="#5d6f61">0,6</text>
+<line x1="78" x2="616" y1="28.0" y2="28.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="32.0" text-anchor="end" font-size="12" fill="#5d6f61">0,8</text>
+<line x1="78.0" x2="78.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="78.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,0</text>
+<line x1="185.6" x2="185.6" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="185.6" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,1</text>
+<line x1="293.2" x2="293.2" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="293.2" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,2</text>
+<line x1="400.8" x2="400.8" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="400.8" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,3</text>
+<line x1="508.4" x2="508.4" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="508.4" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,4</text>
+<line x1="616.0" x2="616.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="616.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">0,5</text>
+<line x1="78" x2="616" y1="360" y2="360" stroke="#9fb1a4" stroke-width="1.5"/>
+<line x1="78" x2="78" y1="360" y2="28" stroke="#9fb1a4" stroke-width="1.5"/>
+<text x="347.0" y="416" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Razão inversa 1/k (m/N)</text>
+<text transform="translate(18 194.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Período quadrático T̄² (s²)</text>
+<line x1="78.0" y1="311.2" x2="616.0" y2="59.8" stroke="#063a10" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/>
+<path d="M556.2,76.9V71.4M551.2,76.9H561.2M551.2,71.4H561.2" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M187.7,242.0V224.1M182.7,242.0H192.7M182.7,224.1H192.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M281.0,265.1V241.5M276.0,265.1H286.0M276.0,241.5H286.0" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M436.7,162.6V136.6M431.7,162.6H441.7M431.7,136.6H441.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M149.7,286.3V264.1M144.7,286.3H154.7M144.7,264.1H154.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<circle cx="556.2" cy="74.1" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 2,25 N/m · 1/k = 0,444 · T² = 0,689 s² (± 0,007)</title></circle>
+<circle cx="187.7" cy="233.1" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 9,81 N/m · 1/k = 0,102 · T² = 0,306 s² (± 0,022)</title></circle>
+<circle cx="281.0" cy="253.3" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 5,30 N/m · 1/k = 0,189 · T² = 0,257 s² (± 0,028)</title></circle>
+<circle cx="436.7" cy="149.6" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 3,00 N/m · 1/k = 0,333 · T² = 0,507 s² (± 0,031)</title></circle>
+<circle cx="149.7" cy="275.2" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>k = 15,00 N/m · 1/k = 0,067 · T² = 0,204 s² (± 0,027)</title></circle>
+<text x="90" y="48" font-size="12.5" fill="#1d2b20">T² = 1,211·(1/k) + 0,118</text>
+<text x="90" y="66" font-size="12.5" fill="#1d2b20">R² = 0,917</text>
+</svg></div>
+      <p class="legenda-graf"><strong>Gradiente = 1,211 ± 0,210 s²·N/m</strong> → m experimental = gradiente/4π² = <strong>30,7 ± 5,3 g</strong> (referência: 41,5 g; diferença de 26%).</p>
+    </div>
+  </div>
+
+  <h3>Etapa 3</h3>
+  <div style="max-width:660px"><strong>Gráfico 5: T̄A₀ / T₀ × A₀</strong>
+  <div class="grafico plot"><svg viewBox="0 0 640 430" role="img" aria-label="Razão T/T₀ em função da amplitude inicial" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Roboto,Arial,sans-serif">
+<rect width="640" height="430" fill="#fff"/>
+<line x1="78" x2="616" y1="360.0" y2="360.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="364.0" text-anchor="end" font-size="12" fill="#5d6f61">0,90</text>
+<line x1="78" x2="616" y1="277.0" y2="277.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="281.0" text-anchor="end" font-size="12" fill="#5d6f61">0,95</text>
+<line x1="78" x2="616" y1="194.0" y2="194.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="198.0" text-anchor="end" font-size="12" fill="#5d6f61">1,00</text>
+<line x1="78" x2="616" y1="111.0" y2="111.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="115.0" text-anchor="end" font-size="12" fill="#5d6f61">1,05</text>
+<line x1="78" x2="616" y1="28.0" y2="28.0" stroke="#e1e9e3" stroke-width="1"/>
+<text x="68" y="32.0" text-anchor="end" font-size="12" fill="#5d6f61">1,10</text>
+<line x1="78.0" x2="78.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="78.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">1</text>
+<line x1="154.9" x2="154.9" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="154.9" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">2</text>
+<line x1="231.7" x2="231.7" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="231.7" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">3</text>
+<line x1="308.6" x2="308.6" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="308.6" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">4</text>
+<line x1="385.4" x2="385.4" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="385.4" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">5</text>
+<line x1="462.3" x2="462.3" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="462.3" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">6</text>
+<line x1="539.1" x2="539.1" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="539.1" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">7</text>
+<line x1="616.0" x2="616.0" y1="360" y2="365" stroke="#9fb1a4"/>
+<text x="616.0" y="380" text-anchor="middle" font-size="12" fill="#5d6f61">8</text>
+<line x1="78" x2="616" y1="360" y2="360" stroke="#9fb1a4" stroke-width="1.5"/>
+<line x1="78" x2="78" y1="360" y2="28" stroke="#9fb1a4" stroke-width="1.5"/>
+<text x="347.0" y="416" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Amplitude inicial A₀ (cm)</text>
+<text transform="translate(18 194.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#1d2b20" font-weight="600">Razão T̄(A₀) / T₀</text>
+<line x1="78" x2="616" y1="194.0" y2="194.0" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="612" y="187.0" text-anchor="end" font-size="12" fill="#1d2b20">isocronismo (T/T₀ = 1,0)</text>
+<path d="M154.9,276.8V111.2M149.9,276.8H159.9M149.9,111.2H159.9" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M231.7,276.8V111.2M226.7,276.8H236.7M226.7,111.2H236.7" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M308.6,276.8V111.2M303.6,276.8H313.6M303.6,111.2H313.6" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M385.4,235.9V110.1M380.4,235.9H390.4M380.4,110.1H390.4" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<path d="M462.3,266.1V49.9M457.3,266.1H467.3M457.3,49.9H467.3" stroke="#3b4a3f" stroke-width="1.6" fill="none"/>
+<circle cx="154.9" cy="194.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>A₀ = 2 cm · T/T₀ = 1,000 (± 0,050)</title></circle>
+<circle cx="231.7" cy="194.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>A₀ = 3 cm · T/T₀ = 1,000 (± 0,050)</title></circle>
+<circle cx="308.6" cy="194.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>A₀ = 4 cm · T/T₀ = 1,000 (± 0,050)</title></circle>
+<circle cx="385.4" cy="173.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>A₀ = 5 cm · T/T₀ = 1,013 (± 0,038)</title></circle>
+<circle cx="462.3" cy="158.0" r="5.5" fill="#1e7a30" stroke="#fff" stroke-width="2"><title>A₀ = 6 cm · T/T₀ = 1,022 (± 0,065)</title></circle>
+<text x="90" y="48" font-size="12.5" fill="#1d2b20">T₀ = 0,553 s (A₀ = 2 cm)</text>
+</svg></div>
+      <p class="legenda-graf">Todos os pontos ficaram próximos da reta horizontal em 1,0 (maior desvio observado: 2,2%) e todas as barras de erro incluem o valor 1,0.</p></div>
+</section>
+
+<!-- ===================== DISCUSSÃO ===================== -->
+<section id="discussao">
+  <h2>Discussão</h2>
+
+  <h3>Análise dos resultados</h3>
+  <ul>
+    <li><strong>Massa:</strong> o que os gráficos T × m e T² × m mostraram? O k experimental ficou próximo do valor de referência?</li>
+    <li><strong>Constante elástica:</strong> como T variou com k? O m experimental ficou próximo do valor real?</li>
+    <li><strong>Amplitude:</strong> a razão T/T₀ ficou próxima de 1,0? O isocronismo foi confirmado?</li>
+  </ul>
+
+  <h3>Fontes de erro</h3>
+  <ul>
+    <li>Tempo de reação do operador ao acionar o cronômetro;</li>
+    <li>Erro de paralaxe na leitura de A₀;</li>
+    <li>Oscilações horizontais parasitas;</li>
+    <li>Massa efetiva da mola não considerada;</li>
+    <li>Resistência do ar.</li>
+  </ul>
+  <p>Comente aqui quantitativamente a influência de cada fonte de erro (ex.: diferença percentual entre k experimental e k de referência).</p>
+</section>
+
+<!-- ===================== CONCLUSÃO ===================== -->
+<section id="conclusao">
+  <h2>Conclusão</h2>
+  <ul>
+    <li><strong>T com m:</strong> o período aumenta com a massa. O gráfico T² × m ficou bem próximo de uma reta (R² ≈ 0,98), como o modelo prevê.</li>
+    <li><strong>T com k:</strong> o período diminui quando k aumenta, e T² × 1/k também é aproximadamente linear. Isso confirma o que você escreveu na hipótese (mola mais rígida oscila mais rápido)</li>
+    <li><strong>T com A₀:</strong> a razão T/T₀ ficou entre 1,00 e 1,02 e todas as barras de erro incluem 1,0. Dentro da precisão do cronômetro, o isocronismo se confirmou.</li>
+  </ul>
+  <p><strong>Valores experimentais obtidos:</strong> k = 6,34 N/m &nbsp;|&nbsp; m = 0,0307 kg</p>
+
+</section>
+
+</main>
+
+<footer>
+  <p>Trabalho de Física – Sistema Massa-Mola  • IFMS-campus Três Lagoas • 2026</p>
+</footer>
+
+</body>
+</html>
